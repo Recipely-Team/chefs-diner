@@ -1,0 +1,18 @@
+name = "chefs-diner-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+RECIPELY_JWKS_URL = "https://api.recipely.net/.well-known/jwks.json"
+RECIPELY_PROFILE_URL = "https://api.recipely.net/games/v1/me"
+RECIPELY_ISSUER = "https://api.recipely.net"
+GAME_ID = "chefs-diner"
+ALLOWED_ORIGIN = "https://recipely-chefs-diner.pages.dev"
+
+# SESSION_SECRET is a secret: `wrangler secret put SESSION_SECRET` (and .dev.vars locally).
+
+[[d1_databases]]
+binding = "DB"
+database_name = "chefs-diner"
+database_id = "local-only-until-created"
+migrations_dir = "migrations"
