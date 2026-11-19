@@ -51,7 +51,7 @@ export const api = {
       await d.store.putSave(pid, save, now);
     }
     const session = await signSession({ pid, exp: Math.floor(now / 1000) + SESSION_SECONDS }, d.sessionSecret);
-    return { status: 200, json: { session, isGuest: pid.startsWith('g:'), profile, save: save.state, away: collect(save.state, save.lastCollectedAt, now) } };
+    return { status: 200, json: { session, isGuest: pid.startsWith('g:'), profile, save: save.state, version: save.version, away: collect(save.state, save.lastCollectedAt, now) } };
   },
 
   async collect(d: Deps, session: string): Promise<{ status: number; json: unknown }> {
@@ -63,7 +63,7 @@ export const api = {
     const { earned, minutes } = collect(save.state, save.lastCollectedAt, now);
     const state: DinerState = { ...save.state, coins: save.state.coins + earned };
     await d.store.putSave(s.pid, { state, version: save.version + 1, lastCollectedAt: now }, now);
-    return { status: 200, json: { earned, minutes, coins: state.coins } };
+    return { status: 200, json: { earned, minutes, coins: state.coins, version: save.version + 1 } };
   },
 
   async serve(d: Deps, session: string, body: { coins: number; seconds: number }): Promise<{ status: number; json: unknown }> {
@@ -75,7 +75,7 @@ export const api = {
     const granted = boundServe(Number(body.coins) || 0, Number(body.seconds) || 0);
     const state: DinerState = { ...save.state, coins: save.state.coins + granted };
     await d.store.putSave(s.pid, { ...save, state, version: save.version + 1 }, now);
-    return { status: 200, json: { granted, coins: state.coins } };
+    return { status: 200, json: { granted, coins: state.coins, version: save.version + 1 } };
   },
 
   async save(d: Deps, session: string, body: { state: DinerState; version: number }): Promise<{ status: number; json: unknown }> {
