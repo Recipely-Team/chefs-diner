@@ -2,10 +2,11 @@ name = "chefs-diner-api"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
+# Points at the DEV Recipely API until the game endpoints reach production.
 [vars]
-RECIPELY_JWKS_URL = "https://api.recipely.net/.well-known/jwks.json"
-RECIPELY_PROFILE_URL = "https://api.recipely.net/games/v1/me"
-RECIPELY_ISSUER = "https://api.recipely.net"
+RECIPELY_JWKS_URL = "https://dev-api.recipely.net/.well-known/jwks.json"
+RECIPELY_PROFILE_URL = "https://dev-api.recipely.net/games/v1/me"
+RECIPELY_ISSUER = "https://dev-api.recipely.net"
 GAME_ID = "chefs-diner"
 ALLOWED_ORIGIN = "https://recipely-chefs-diner.pages.dev"
 
@@ -14,5 +15,5 @@ ALLOWED_ORIGIN = "https://recipely-chefs-diner.pages.dev"
 [[d1_databases]]
 binding = "DB"
 database_name = "chefs-diner"
-database_id = "local-only-until-created"
+database_id = "ac3329be-8bea-422b-b842-6741be1093a9"
 migrations_dir = "migrations"
