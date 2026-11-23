@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { api, type Deps } from '../src/api';
 import { MemoryStore } from '../src/store';
 import { bytesToB64url, textToB64url } from '../src/b64';
-import { collect, newDiner, MAX_AWAY_MS } from '../src/economy';
+import { collect, newDiner, MAX_AWAY_MS, type DinerState } from '../src/economy';
 import type { Jwk } from '../src/recipely-token';
 
 const ISS = 'https://api.recipely.net';
@@ -20,8 +20,7 @@ const deps = (store = new MemoryStore()): Deps & { store: MemoryStore } => ({
   store,
   now: () => clock,
   sessionSecret: 's'.repeat(40),
-  issuer: ISS,
-  gameId: 'chefs-diner',
+  issuers: [{ iss: ISS, jwks: 'x', profile: 'x', prefix: 'a' }],
   jwks: async () => [{ ...jwk, kid: 'games-1' }],
   profile: async () => ({ displayName: 'Recep', look: { hat: 'toque' } }),
 });
@@ -53,7 +52,7 @@ describe('Chef’s Diner server', () => {
     await api.serve(d, gs, { coins: 100, seconds: 60 });
     const a = await api.session(d, { token: await valid('pw2'), guestId: GUEST });
     expect((a.json as { save: { coins: number } }).save.coins).toBe(newDiner().coins + 100);
-    expect(d.store.saves.has(`g:${GUEST}`)).toBe(false);
+    expect(d.store.saves.has(`chefs-diner|g:${GUEST}`)).toBe(false);
   });
 
   it('pays for time away from the server clock, capped, and only once', async () => {
@@ -72,9 +71,9 @@ describe('Chef’s Diner server', () => {
     const s = ((await api.session(d, { guestId: GUEST })).json as { session: string }).session;
     const served = (await api.serve(d, s, { coins: 1_000_000, seconds: 10 })).json as { granted: number };
     expect(served.granted).toBe(40);
-    const before = (await d.store.getSave(`g:${GUEST}`))!;
-    const r = await api.save(d, s, { state: { ...before.state, coins: 999_999, decor: ['lamp'] }, version: before.version });
-    expect((r.json as { save: { coins: number; decor: string[] } }).save).toMatchObject({ coins: before.state.coins, decor: ['lamp'] });
+    const before = (await d.store.getSave('chefs-diner', `g:${GUEST}`))!;
+    const r = await api.save(d, s, { state: { ...(before.state as DinerState), coins: 999_999, decor: ['lamp'] }, version: before.version });
+    expect((r.json as { save: { coins: number; decor: string[] } }).save).toMatchObject({ coins: (before.state as DinerState).coins, decor: ['lamp'] });
     expect((await api.save(d, s, { state: before.state, version: 1 })).status).toBe(409);
   });
 });

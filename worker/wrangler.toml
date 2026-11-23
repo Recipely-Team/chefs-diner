@@ -2,15 +2,18 @@ name = "chefs-diner-api"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 
-# Points at the DEV Recipely API until the game endpoints reach production.
-[vars]
-RECIPELY_JWKS_URL = "https://dev-api.recipely.net/.well-known/jwks.json"
-RECIPELY_PROFILE_URL = "https://dev-api.recipely.net/games/v1/me"
-RECIPELY_ISSUER = "https://dev-api.recipely.net"
-GAME_ID = "chefs-diner"
-ALLOWED_ORIGIN = "https://recipely-chefs-diner.pages.dev"
+# The Recipely games API (every game's saves, see recipely-game-diner/ROADMAP.md decision D1).
+# Served on recipely.net: Turkish carriers block *.pages.dev and may block *.workers.dev.
+# Chef's Diner's client still calls the workers.dev address.
+workers_dev = true
+routes = [{ pattern = "games-api.recipely.net", custom_domain = true }]
 
-# SESSION_SECRET is a secret: `wrangler secret put SESSION_SECRET` (and .dev.vars locally).
+[vars]
+# Production players are "a:<id>", dev-app testers "d:<id>" — they never share a save.
+RECIPELY_ISSUERS = '[{"iss":"https://api.recipely.net","jwks":"https://api.recipely.net/.well-known/jwks.json","profile":"https://api.recipely.net/games/v1/me","prefix":"a"},{"iss":"https://dev-api.recipely.net","jwks":"https://dev-api.recipely.net/.well-known/jwks.json","profile":"https://dev-api.recipely.net/games/v1/me","prefix":"d"}]'
+ALLOWED_ORIGINS = "https://tiny-diner.recipely.net,https://recipely-tiny-diner.pages.dev,https://recipely-chefs-diner.pages.dev"
+
+# Secrets (`wrangler secret put`, .dev.vars locally): SESSION_SECRET, RECIPELY_HOOK_SECRET, REPORT_SECRET.
 
 [[d1_databases]]
 binding = "DB"
