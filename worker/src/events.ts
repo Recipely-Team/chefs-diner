@@ -17,6 +17,10 @@ export const EVENT_NAMES: ReadonlySet<string> = new Set([
   'invite_opened',
   'save_failed',
   'perf_frame',
+  'crop_planted',
+  'crop_harvested',
+  'fresh_served',
+  'tips_collected',
 ]);
 
 export const MAX_EVENTS_PER_CALL = 20;

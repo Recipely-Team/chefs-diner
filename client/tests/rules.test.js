@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addXp, arrivalGap, canBuy, newAtLevel, orderFor, payFor, unlockedDishes, unlockedGuests, xpToNext } from '../src/game/rules';
+import { addXp, arrivalGap, canBuy, newAtLevel, orderFor, orderWithSpecial, payFor, specialFor, unlockedDishes, unlockedGuests, xpToNext } from '../src/game/rules';
 
 describe('Chef’s Diner rules', () => {
   it('opens with two guests and two dishes, more with every level', () => {
@@ -33,5 +33,17 @@ describe('Chef’s Diner rules', () => {
 
   it('never sends guests faster than one every four seconds', () => {
     expect(arrivalGap(50, () => 0)).toBe(4);
+  });
+
+  it('picks one special per day from the unlocked dishes, the same for everyone that day', () => {
+    expect(specialFor('2026-11-20', 8)).toBe(specialFor('2026-11-20', 8));
+    expect(unlockedDishes(1)).toContain(specialFor('2026-11-21', 1));
+    const week = new Set(['2026-11-20', '2026-11-21', '2026-11-22', '2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26'].map((d) => specialFor(d, 8)));
+    expect(week.size).toBeGreaterThan(1);
+  });
+
+  it('pays 50 % more for the special and makes it a common order', () => {
+    expect(payFor('soup', 20, false, 'soup')).toBe(Math.round(payFor('soup', 20, false) * 1.5));
+    expect(orderWithSpecial('olive', 'pasta', 3, 'soup', () => 0.1)).toBe('soup');
   });
 });

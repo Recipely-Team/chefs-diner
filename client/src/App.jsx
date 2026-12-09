@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { DECOR_PRICE, addXp, arrivalGap, canBuy, newAtLevel, orderFor, payFor, unlockedGuests, xpToNext } from './game/rules';
+import { DECOR_PRICE, addXp, arrivalGap, canBuy, newAtLevel, orderWithSpecial, payFor, specialFor, unlockedGuests, xpToNext } from './game/rules';
 import { kit, net } from './net';
-import { BookPanel, DecorPanel, GuestBanner, GuestsPanel, LevelUp, WelcomeBack } from './panels';
+import { onLocale, t } from './i18n';
+import { BookPanel, ChefPanel, DecorPanel, GuestBanner, GuestsPanel, LevelUp, SpecialPanel, WelcomeBack } from './panels';
 
 /** Table spots on the 390×844 stage (from the board's main screen). */
 const SPOTS = [
@@ -27,6 +28,8 @@ const SYNC_EVERY_MS = 15000;
 const WELCOME_AFTER_MIN = 5;
 
 const fmt = (n) => n.toLocaleString('en-US');
+/** The local calendar date (YYYY-MM-DD) that picks today's special. */
+const today = () => new Date().toLocaleDateString('en-CA');
 const now = () => performance.now() / 1000;
 
 /** Fits the 390×844 stage to any screen, centred, never stretched. */
@@ -51,6 +54,9 @@ const useStageScale = () => {
  */
 export const App = () => {
   const scale = useStageScale();
+  // Re-render in the app's language when the Recipely launch message sets it.
+  const [, setLang] = useState(null);
+  useEffect(() => onLocale(setLang), []);
   const [phase, setPhase] = useState('loading');
   const [save, setSave] = useState(null);
   const [isGuest, setIsGuest] = useState(true);
@@ -138,7 +144,8 @@ export const App = () => {
             setTimeout(() => {
               setArriving(null);
               const fav = window.DINER_GUESTS.find((g) => g.id === guest)?.fav;
-              setTables((ts) => ts.map((x, i) => (i === seat && x === null ? { guest, pose: 'wait', order: orderFor(guest, fav, s.level), vip: guest === 'brioche' || Math.random() < 0.08, since: now() } : x)));
+              const special = specialFor(today(), s.level);
+              setTables((ts) => ts.map((x, i) => (i === seat && x === null ? { guest, pose: 'wait', order: orderWithSpecial(guest, fav, s.level, special), vip: guest === 'brioche' || Math.random() < 0.08, since: now() } : x)));
             }, 1400);
           }
         }
@@ -167,7 +174,8 @@ export const App = () => {
       kit.haptic('light');
       setTables((ts) => ts.map((y, j) => (j === i ? { ...y, pose: 'happy', dish: y.order, waited: now() - y.since } : y)));
       setTimeout(() => setChefPose('cooking'), 700);
-      setTimeout(() => setTables((ts) => ts.map((y, j) => (j === i && y?.pose === 'happy' ? { coins: payFor(y.order, y.waited, y.vip), left: now() } : y))), 1500);
+      const special = specialFor(today(), saveRef.current.level);
+      setTimeout(() => setTables((ts) => ts.map((y, j) => (j === i && y?.pose === 'happy' ? { coins: payFor(y.order, y.waited, y.vip, special), left: now() } : y))), 1500);
       gainXp(x.vip ? 20 : 10);
     } else if (x.coins) {
       pending.current.coins += x.coins;
@@ -223,13 +231,13 @@ export const App = () => {
               <div key={`b${i}`} className="order dn-float" style={{ left: SPOTS[i].x - 26, top: SPOTS[i].y - 150 }}><window.DinerDish id={x.order} size={40} /></div>
             ))}
             {SPOTS.map((p, i) => (
-              <button key={`t${i}`} className="tap" aria-label={tables[i]?.coins ? 'Collect coins' : tables[i] ? 'Serve the guest' : 'Empty table'} style={{ left: p.x - 64, top: p.y - 150, width: 128, height: 190 }} onClick={() => tapTable(i)} />
+              <button key={`t${i}`} className="tap" aria-label={tables[i]?.coins ? t('tapCollect') : tables[i] ? t('tapServe') : t('tapEmpty')} style={{ left: p.x - 64, top: p.y - 150, width: 128, height: 190 }} onClick={() => tapTable(i)} />
             ))}
             <DinerTopBar level={save.level} coins={fmt(save.coins)} xp={(save.xp ?? 0) / xpToNext(save.level)} />
             <DinerActionBar active={panel ?? undefined} badge={null} />
             <div className="actions">
               {['book', 'decor', 'special', 'guests', 'chef'].map((a) => (
-                <button key={a} aria-label={a} onClick={() => setPanel(a === 'special' || a === 'chef' ? null : a)} />
+                <button key={a} aria-label={a} onClick={() => setPanel(a)} />
               ))}
             </div>
             {isGuest && bannerOpen && <GuestBanner onClose={() => setBannerOpen(false)} />}
@@ -238,9 +246,11 @@ export const App = () => {
             {panel === 'decor' && <DecorPanel save={save} onBuy={buy} onClose={() => setPanel(null)} />}
             {panel === 'book' && <BookPanel level={save.level} onClose={() => setPanel(null)} />}
             {panel === 'guests' && <GuestsPanel level={save.level} onClose={() => setPanel(null)} />}
+            {panel === 'special' && <SpecialPanel dish={specialFor(today(), save.level)} onClose={() => setPanel(null)} />}
+            {panel === 'chef' && <ChefPanel outfit={outfit} isGuest={isGuest} onClose={() => setPanel(null)} />}
           </DinerScene>
         ) : (
-          <div className="boot">{phase === 'offline' ? 'The diner is offline. Check your connection and try again.' : 'Opening the diner…'}</div>
+          <div className="boot">{phase === 'offline' ? t('offline') : t('opening')}</div>
         )}
       </div>
     </div>

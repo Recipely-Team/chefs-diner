@@ -34,7 +34,7 @@ describe('Chef’s Diner server', () => {
     const j = r.json as { isGuest: boolean; profile: { displayName: string }; save: { coins: number } };
     expect(j.isGuest).toBe(false);
     expect(j.profile.displayName).toBe('Recep');
-    expect(j.save.coins).toBe(newDiner().coins);
+    expect(j.save.coins).toBe(0); // one shared wallet, starts empty
   });
 
   it('refuses tokens for another game, expired, or signed by someone else', async () => {
@@ -51,8 +51,8 @@ describe('Chef’s Diner server', () => {
     const gs = (g.json as { session: string }).session;
     await api.serve(d, gs, { coins: 100, seconds: 60 });
     const a = await api.session(d, { token: await valid('pw2'), guestId: GUEST });
-    expect((a.json as { save: { coins: number } }).save.coins).toBe(newDiner().coins + 100);
-    expect(d.store.saves.has(`chefs-diner|g:${GUEST}`)).toBe(false);
+    expect((a.json as { save: { coins: number } }).save.coins).toBe(100);
+    expect(d.store.saves.has(`g:${GUEST}`)).toBe(false);
   });
 
   it('pays for time away from the server clock, capped, and only once', async () => {
@@ -71,9 +71,9 @@ describe('Chef’s Diner server', () => {
     const s = ((await api.session(d, { guestId: GUEST })).json as { session: string }).session;
     const served = (await api.serve(d, s, { coins: 1_000_000, seconds: 10 })).json as { granted: number };
     expect(served.granted).toBe(40);
-    const before = (await d.store.getSave('chefs-diner', `g:${GUEST}`))!;
-    const r = await api.save(d, s, { state: { ...(before.state as DinerState), coins: 999_999, decor: ['lamp'] }, version: before.version });
-    expect((r.json as { save: { coins: number; decor: string[] } }).save).toMatchObject({ coins: (before.state as DinerState).coins, decor: ['lamp'] });
+    const before = { state: (((await api.session(d, { guestId: GUEST })).json) as { save: DinerState }).save, version: (await d.store.getSave(`g:${GUEST}`))!.version };
+    const r = await api.save(d, s, { state: { ...before.state, coins: 999_999, decor: ['lamp'] }, version: before.version });
+    expect((r.json as { save: { coins: number; decor: string[] } }).save).toMatchObject({ coins: before.state.coins, decor: ['lamp'] });
     expect((await api.save(d, s, { state: before.state, version: 1 })).status).toBe(409);
   });
 });

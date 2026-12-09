@@ -22,13 +22,29 @@ export const orderFor = (guest, favourite, level, rnd = Math.random) => {
   return dishes[Math.floor(rnd() * dishes.length)] ?? 'pancakes';
 };
 
-/** Coins a guest leaves: base by dish tier, a tip for a short wait, double for a VIP. */
-export const payFor = (dish, waitedSec, vip) => {
+/** Coins a guest leaves: base by dish tier, a tip for a short wait, double for a VIP, +50 % for today's special. */
+export const payFor = (dish, waitedSec, vip, special = null) => {
   const tier = DISH_UNLOCK[dish] ?? 1;
   const base = 8 + tier * 4;
   const tip = waitedSec < 6 ? Math.round(base * 0.5) : waitedSec < 12 ? Math.round(base * 0.25) : 0;
-  return (base + tip) * (vip ? 2 : 1);
+  const coins = (base + tip) * (vip ? 2 : 1);
+  return dish === special ? Math.round(coins * 1.5) : coins;
 };
+
+/**
+ * Today's special: one unlocked dish per calendar day (the same for everyone on that date), so a
+ * daily visit has something new. `date` is YYYY-MM-DD.
+ */
+export const specialFor = (date, level) => {
+  const dishes = unlockedDishes(level);
+  let h = 0;
+  for (const ch of date) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return dishes[h % dishes.length] ?? 'pancakes';
+};
+
+/** Guests are a little more likely to order the special (it is on the board). */
+export const orderWithSpecial = (guest, favourite, level, special, rnd = Math.random) =>
+  special !== null && unlockedDishes(level).includes(special) && rnd() < 0.3 ? special : orderFor(guest, favourite, level, rnd);
 
 /** XP needed to finish a level. */
 export const xpToNext = (level) => 60 + level * 40;

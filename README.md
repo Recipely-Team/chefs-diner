@@ -40,6 +40,7 @@ Guests walk in and order. Tap a table to serve, tap the coins to collect. Thirty
 
 **🪴 Make it yours**<br/>
 Buy decor, unlock dishes in the recipe book, and meet eight regulars — each with a favourite dish.
+Every day has a **Today's Special** that pays 50 % more.
 
 </td>
 </tr>
@@ -71,6 +72,10 @@ player is and shares the chef.
 
 Recipely tokens are verified with Recipely's JWKS (ES256, `aud = chefs-diner`); the game only ever
 sees a pairwise player id, never the Recipely user id.
+
+## Languages
+
+All 14 Recipely app languages, from the app's launch message (or the browser's language outside the app). Every string is a row in `client/src/i18n.js`; the design files' own labels (dishes, decor, guest lines, the action bar) go through `window.dnTl`. `client/tests/i18n.test.js` checks each row.
 
 ## Run it
 

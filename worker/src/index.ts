@@ -78,6 +78,34 @@ export default {
         const r = await api.serve(d, bearer, await body());
         return json(r.status, r.json, h);
       }
+      if (req.method === 'POST' && url.pathname === '/api/garden/plant') {
+        const r = await api.plant(d, bearer, await body());
+        return json(r.status, r.json, h);
+      }
+      if (req.method === 'POST' && url.pathname === '/api/garden/harvest') {
+        const r = await api.harvest(d, bearer, await body());
+        return json(r.status, r.json, h);
+      }
+      if (req.method === 'POST' && url.pathname === '/api/garden/buy-plot') {
+        const r = await api.buyPlot(d, bearer);
+        return json(r.status, r.json, h);
+      }
+      if (req.method === 'POST' && url.pathname === '/api/garden/buy-seed') {
+        const r = await api.buySeed(d, bearer, await body());
+        return json(r.status, r.json, h);
+      }
+      if (req.method === 'POST' && url.pathname === '/api/market/sell') {
+        const r = await api.sell(d, bearer, await body());
+        return json(r.status, r.json, h);
+      }
+      if (req.method === 'POST' && url.pathname === '/api/tips/collect') {
+        const r = await api.collectTips(d, bearer);
+        return json(r.status, r.json, h);
+      }
+      if (req.method === 'POST' && url.pathname === '/api/reward') {
+        const r = await api.reward(d, bearer, await body());
+        return json(r.status, r.json, h);
+      }
       if (req.method === 'POST' && url.pathname === '/api/events') {
         const r = await api.events(d, bearer, await body());
         return json(r.status, r.json, h);

@@ -99,9 +99,9 @@ const DinerActionBar = ({ active, badge = 'guests' }) => <div style={{ position:
   {DN_ACTIONS.map(([ic, l]) => ic === 'pot'
     ? <div key={ic} style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:3, marginTop:-30 }}>
         <div style={{ width:74, height:74, borderRadius:37, background:'radial-gradient(circle at 35% 28%,#FFC08A,#FF8A3D 55%,#E86E22)', border:'4px solid #FFF8EF', boxShadow:'0 4px 0 #C8561A, 0 10px 20px rgba(217,98,28,.35)', display:'flex', alignItems:'center', justifyContent:'center' }}><DinerIcon name="pot" size={44}/></div>
-        <span style={{ fontFamily:DN_DISP, fontSize:14, color:'#B8501A', letterSpacing:.3 }}>{l}</span></div>
+        <span style={{ fontFamily:DN_DISP, fontSize:14, color:'#B8501A', letterSpacing:.3 }}>{(window.dnTl ?? ((x) => x))(l)}</span></div>
     : <div key={ic} style={{ position:'relative', display:'flex', flexDirection:'column', alignItems:'center', gap:2, minHeight:44, justifyContent:'flex-end' }}>
-        <DinerIcon name={ic} size={34}/><span style={{ fontFamily:DN_UI, fontWeight:800, fontSize:12.5, color: active === ic ? '#D9621C' : '#5C3A4A', lineHeight:1 }}>{l}</span>
+        <DinerIcon name={ic} size={34}/><span style={{ fontFamily:DN_UI, fontWeight:800, fontSize:12.5, color: active === ic ? '#D9621C' : '#5C3A4A', lineHeight:1 }}>{(window.dnTl ?? ((x) => x))(l)}</span>
         {badge === ic && <span style={{ position:'absolute', top:-2, right:'calc(50% - 22px)', minWidth:18, height:18, borderRadius:9, background:'#FF6B81', border:'2px solid #fff', fontFamily:DN_DISP, fontSize:11, color:'#fff', display:'flex', alignItems:'center', justifyContent:'center' }}>1</span>}
       </div>)}
 </div>;

@@ -1,4 +1,5 @@
 import './globals';
+import './i18n';
 import './design/diner-tokens.js';
 import './design/chef-rig.jsx';
 import './design/diner-dishes.jsx';

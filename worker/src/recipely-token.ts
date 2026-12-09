@@ -10,18 +10,19 @@ export interface Jwk {
 
 /**
  * Verifies a Recipely game token (ES256 JWT) with Recipely's public keys. Checks the signature,
- * `iss`, `aud` (this game only) and `exp`. Returns the pairwise player id, or null.
+ * `iss`, `aud` (this game only) and `exp`. Returns the user's games-wide player id (and the older
+ * per-game id, if the token carries one), or null.
  */
 export const verifyRecipelyToken = async (
   token: string,
   keys: readonly Jwk[],
   opts: { issuer: string; audience: string; nowSec: number },
-): Promise<{ playerId: string } | null> => {
+): Promise<{ playerId: string; legacyId: string | null } | null> => {
   const parts = token.split('.');
   if (parts.length !== 3) return null;
   const [h, p, s] = parts as [string, string, string];
   let header: { alg?: string; kid?: string };
-  let claims: { iss?: string; aud?: string | string[]; exp?: number; sub?: string };
+  let claims: { iss?: string; aud?: string | string[]; exp?: number; sub?: string; lsub?: string };
   try {
     header = JSON.parse(b64urlToText(h));
     claims = JSON.parse(b64urlToText(p));
@@ -38,5 +39,6 @@ export const verifyRecipelyToken = async (
   if (claims.iss !== opts.issuer || !aud.includes(opts.audience)) return null;
   if (typeof claims.exp !== 'number' || claims.exp <= opts.nowSec) return null;
   if (typeof claims.sub !== 'string' || claims.sub.length === 0) return null;
-  return { playerId: claims.sub };
+  // `lsub`: the per-game id this user had before Recipely gave one games-wide id; its save moves over.
+  return { playerId: claims.sub, legacyId: typeof claims.lsub === 'string' && claims.lsub.length > 0 && claims.lsub !== claims.sub ? claims.lsub : null };
 };

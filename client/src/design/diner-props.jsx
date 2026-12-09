@@ -179,7 +179,7 @@ const DN_DECOR = {
     <circle cx="48" cy="46" r="3.4" fill="#5C3A4A"/>{dnHi('M24 30C28 22 36 16 46 15', 3, .7)}</g>,
   chalkboard: (u) => <g>{dnShadow(48, 92, 30, 4)}<path d="M20 90L34 12M76 90L62 12" stroke="#9A5A34" strokeWidth="5" strokeLinecap="round"/>
     <rect x="16" y="14" width="64" height="58" rx="6" fill="#C98854" stroke="#7A4524" strokeWidth="2"/><rect x="21" y="19" width="54" height="48" rx="3" fill={`url(#${u}cb)`}/>
-    <text x="48" y="34" textAnchor="middle" fontFamily="'Lilita One',sans-serif" fontSize="11" fill="#FFF8EF">TODAY</text>
+    <text x="48" y="34" textAnchor="middle" fontFamily="'Lilita One',sans-serif" fontSize="11" fill="#FFF8EF">{(window.dnTl ?? ((x) => x))('TODAY')}</text>
     <path d="M28 42H56M28 49H50M28 56H60" stroke="#FFF8EF" strokeWidth="2" strokeLinecap="round" opacity=".75"/><path d="M62 47l2 4 4 1-4 1-2 4-2-4-4-1 4-1Z" fill="#FFE49A"/>
     <rect x="18" y="70" width="60" height="5" rx="2" fill="#9A5A34"/></g>,
   rug: (u) => <g>{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => <path key={i} d={`M${12 + i * 9} 74V80`} stroke="#E0A070" strokeWidth="2" strokeLinecap="round"/>)}
