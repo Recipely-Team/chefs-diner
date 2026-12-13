@@ -5,7 +5,7 @@
  *   the URL fragment. Both are read once and the fragment is wiped, so the token isn't kept around.
  * - Outside the app (a plain browser) the game keeps its own guest id in this origin's storage.
  */
-const API = import.meta.env.VITE_API_URL ?? (location.hostname === 'localhost' ? 'http://localhost:8787' : 'https://chefs-diner-api.recept2534-a50.workers.dev');
+const API = import.meta.env.VITE_API_URL ?? (location.hostname === 'localhost' ? 'http://localhost:8787' : 'https://games-api.recipely.net');
 const GUEST_KEY = 'chefs-diner-guest';
 
 const readLaunch = () => {

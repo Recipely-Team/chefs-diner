@@ -4,7 +4,7 @@ compatibility_date = "2026-11-01"
 
 # The Recipely games API (every game's saves, see recipely-game-diner/ROADMAP.md decision D1).
 # Served on recipely.net: Turkish carriers block *.pages.dev and may block *.workers.dev.
-# Chef's Diner's client still calls the workers.dev address.
+# Every client calls games-api.recipely.net; workers.dev stays on only as a fallback.
 workers_dev = true
 routes = [{ pattern = "games-api.recipely.net", custom_domain = true }]
 

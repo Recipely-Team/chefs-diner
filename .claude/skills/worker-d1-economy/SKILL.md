@@ -15,4 +15,4 @@ description: Chef's Diner's own server — the Cloudflare Worker + D1 economy (s
 - This Worker serves **every** game: `POST /api/session` takes `game` (default `chefs-diner`). **One save per user** in `user_saves` (`src/user-save.ts`: shared `name`, `wallet`, `farm`; `games.<id>` per game). Each game reads/writes it through its adapter in `src/games.ts` (`view`, `apply`, `importInto`, `economy`) and never touches another game's section. Chef's Diner coins ARE the shared wallet. A token's `lsub` (old per-game id) moves that save to the games-wide id.
 - Trusted backends: `RECIPELY_ISSUERS` (prod `a:` players, dev `d:` testers). `import` on the first session stores progress the device had before server saves.
 - Analytics: `POST /api/events` (allowlist in `src/events.ts`, daily aggregates), retention in `activity`; owner page `GET /api/report?game=…&key=REPORT_SECRET`.
-- Address: `games-api.recipely.net` (workers.dev kept for the Chef's Diner client).
+- Address: `games-api.recipely.net`.
