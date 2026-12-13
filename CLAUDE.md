@@ -8,17 +8,16 @@ app. Not part of the Recipely app repo.
 - `client/` — React 19 + Vite. `src/App.jsx` (the diner), `src/panels.jsx` (cards and sheets),
   `src/net.js` (server + Game Kit), `src/game/rules.js` (pure rules), `src/design/` (Claude Design
   board components, kept as drawn — change them in Claude Design and pull them again).
-- `worker/` — Worker + D1 (`src/api.ts`, `economy.ts`, `session.ts`, `recipely-token.ts`, `store.ts`),
-  migrations in `migrations/`.
+- Server: the shared games API, its own repo `../recipely-games-api` (Recipely-Team/games-api).
 - `design/` — the board's source files as pulled; `docs/` — art spec, research, screenshots.
 
 ## Commands
 - Client: `cd client && npm run dev` (5183) · `npm test` · `npx vite build`
-- Server: `cd worker && npx wrangler dev --local --port 8787` · `npx vitest run` · `npx tsc --noEmit`
+- Server: `cd ../recipely-games-api && npx wrangler dev --local --port 8787`
 - Local DB first: `npx wrangler d1 migrations apply chefs-diner --local`
 
 ## Rules
-- **Coins are the server's.** The client never mints coins; see the `worker-d1-economy` skill.
+- **Coins are the server's.** The client never mints coins; see the `worker-d1-economy` skill in the games-api repo.
 - **Design first.** New art or screens are drawn in the Recipely Claude Design project (Board · Chef's
   Diner) before they are built; the build uses the board's components unchanged.
 - **Deploying is going live.** A Pages deploy reaches every installed Recipely app on its next open.
@@ -30,5 +29,4 @@ app. Not part of the Recipely app repo.
 ## Skills (`.claude/skills/`)
 | Skill | Use when |
 |---|---|
-| `worker-d1-economy` | changing the server, the API, saves or economy numbers |
 | `recipely-host` | Game Kit, the launch token, the close-button room, deploying, the catalogue row |

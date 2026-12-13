@@ -57,21 +57,13 @@ player is and shares the chef.
 |---|---|---|
 | Client | `client/` | React 19 + Vite. The art is the Claude Design board's SVG components, rendered as drawn (`client/src/design/`) |
 | Rules | `client/src/game/rules.js` | Guests, dishes, pay, XP, decor — pure and unit-tested |
-| Server | `worker/` | Cloudflare Worker + D1: sessions, away earnings, bounded play rewards, versioned saves |
+| Server | [`Recipely-Team/games-api`](https://github.com/Recipely-Team/games-api) | The shared games API at games-api.recipely.net (moved out of this repo's `worker/` on 2026-12-13) |
 | Art spec | `docs/chefs-diner-art-spec.md` | Palette tokens, asset list, animation notes from the board |
 
-### Server API (`worker/`)
+### Server
 
-| Route | What |
-|---|---|
-| `POST /api/session` | `{ token }` (Recipely game token) and/or `{ guestId }` → session, save, version, profile, away earnings. A guest who signs in keeps their diner. |
-| `POST /api/collect` | Pays the away earnings (server clock, capped at 8 h) |
-| `POST /api/serve` | Coins from active play, bounded by the session's length |
-| `PUT /api/save` | Decor and spending; coins can only go down; `version` rejects stale saves |
-| `DELETE /api/players/:id` | Recipely's account-deletion hook (shared secret) |
-
-Recipely tokens are verified with Recipely's JWKS (ES256, `aud = chefs-diner`); the game only ever
-sees a pairwise player id, never the Recipely user id.
+The server is the shared Recipely games API, now in its own repo: sessions, away earnings,
+bounded play rewards and versioned saves for every game. See that repo's README.
 
 ## Languages
 
@@ -80,10 +72,8 @@ All 14 Recipely app languages, from the app's launch message (or the browser's l
 ## Run it
 
 ```bash
-# server
-cd worker && npm install
-npx wrangler d1 migrations apply chefs-diner --local
-npx wrangler dev --local --port 8787
+# server: in ../recipely-games-api
+npm install && npx wrangler d1 migrations apply chefs-diner --local && npx wrangler dev --local --port 8787
 
 # client (another terminal)
 cd client && npm install
