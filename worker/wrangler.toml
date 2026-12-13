@@ -11,7 +11,7 @@ routes = [{ pattern = "games-api.recipely.net", custom_domain = true }]
 [vars]
 # Production players are "a:<id>", dev-app testers "d:<id>" — they never share a save.
 RECIPELY_ISSUERS = '[{"iss":"https://api.recipely.net","jwks":"https://api.recipely.net/.well-known/jwks.json","profile":"https://api.recipely.net/games/v1/me","prefix":"a"},{"iss":"https://dev-api.recipely.net","jwks":"https://dev-api.recipely.net/.well-known/jwks.json","profile":"https://dev-api.recipely.net/games/v1/me","prefix":"d"}]'
-ALLOWED_ORIGINS = "https://tiny-diner.recipely.net,https://recipely-tiny-diner.pages.dev,https://recipely-chefs-diner.pages.dev"
+ALLOWED_ORIGINS = "https://tiny-diner.recipely.net,https://chefs-diner.recipely.net,https://recipely-tiny-diner.pages.dev,https://recipely-chefs-diner.pages.dev"
 
 # Secrets (`wrangler secret put`, .dev.vars locally): SESSION_SECRET, RECIPELY_HOOK_SECRET, REPORT_SECRET.
 

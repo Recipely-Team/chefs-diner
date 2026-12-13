@@ -1,0 +1,9 @@
+{
+  // Chef's Diner client: static files on a Worker (Workers Free), served at chefs-diner.recipely.net
+  // (Turkish carriers block *.pages.dev). Deploy: npx vite build && npx wrangler deploy
+  "name": "chefs-diner",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "not_found_handling": "single-page-application" },
+  "workers_dev": false,
+  "routes": [{ "pattern": "chefs-diner.recipely.net", "custom_domain": true }]
+}
