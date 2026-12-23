@@ -12,7 +12,8 @@ app. Not part of the Recipely app repo.
 - `design/` — the board's source files as pulled; `docs/` — art spec, research, screenshots.
 
 ## Commands
-- Client: `cd client && npm run dev` (5183) · `npm test` · `npx vite build`
+- Client: `cd client && npm run dev` (5183) · `npm run check` (lint + tests) · `npx vite build`
+- CI runs `check`, `build` and `check:size` (JS gzip budget 150 KB; raise it only as a stated decision). Plain JavaScript on purpose: ESLint's recommended + React's hooks rules.
 - Server: `cd ../recipely-games-api && npx wrangler dev --local --port 8787`
 - Local DB first: `npx wrangler d1 migrations apply chefs-diner --local`
 

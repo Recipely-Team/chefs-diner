@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "vite --host --port 5183",
     "build": "vite build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "eslint .",
+    "check": "eslint . && vitest run",
+    "check:size": "node scripts/assert-bundle-size.mjs 150"
   },
   "license": "AGPL-3.0-only",
   "dependencies": {
@@ -15,7 +18,11 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@vitejs/plugin-react": "^5.2.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
     "vite": "^7.3.8",
     "vitest": "^3.2.7"
   }
